@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Purologix — Submit Water Test</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      color: #1a2332;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    .header {
+      background: #0b3d6e;
+      color: white;
+      padding: 20px 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 40px; height: 40px;
+      background: #1a8ccc;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .header h1 { font-size: 17px; font-weight: 700; }
+    .header p  { font-size: 12px; opacity: .7; margin-top: 2px; }
+
+    .container { max-width: 560px; margin: 0 auto; padding: 24px 16px; }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: #0b3d6e;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e8f0fe;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 5px;
+    }
+    .field .unit {
+      font-size: 11px;
+      font-weight: 400;
+      color: #a0aec0;
+      margin-left: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #1a2332;
+      background: #fafafa;
+      transition: border-color .15s, box-shadow .15s;
+      -webkit-appearance: none;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: #1a8ccc;
+      box-shadow: 0 0 0 3px rgba(26,140,204,.12);
+      background: white;
+    }
+    .field input::placeholder { color: #c0cfe0; }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .source-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .source-btn {
+      padding: 12px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fafafa;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a5568;
+      cursor: pointer;
+      text-align: center;
+      transition: all .15s;
+    }
+    .source-btn.active {
+      border-color: #0b3d6e;
+      background: #0b3d6e;
+      color: white;
+    }
+
+    .well-only { display: none; }
+
+    .hint {
+      font-size: 11px;
+      color: #a0aec0;
+      margin-top: 4px;
+    }
+
+    .range-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .range-chip {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .range-chip.green  { background: #dcfce7; color: #15803d; }
+    .range-chip.yellow { background: #fef9c3; color: #a16207; }
+    .range-chip.red    { background: #fee2e2; color: #b91c1c; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: #0b3d6e;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+      margin-top: 4px;
+    }
+    .submit-btn:hover { background: #1a5a9e; }
+    .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    #success {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    #success .code-box {
+      background: #0b3d6e;
+      color: white;
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin: 24px 0;
+    }
+    #success .code-box .label {
+      font-size: 13px;
+      opacity: .7;
+      margin-bottom: 8px;
+    }
+    #success .code-box .code {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: 8px;
+    }
+    #success .code-box .url {
+      font-size: 13px;
+      opacity: .8;
+      margin-top: 10px;
+    }
+    #success h2 { color: #0b3d6e; font-size: 20px; }
+    #success p  { color: #4a5568; font-size: 14px; margin-top: 8px; line-height: 1.6; }
+    #success .view-btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 28px;
+      background: #1a8ccc;
+      color: white;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    #success .new-btn {
+      display: block;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #1a8ccc;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">PX</div>
+  <div>
+    <h1>Submit Water Test Results</h1>
+    <p>Purologix — Technician Form</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div id="success">
+    <h2>&#10003; Report Created!</h2>
+    <p>Share this code with the customer so they can view their results online.</p>
+    <div class="code-box">
+      <div class="label">Customer Access Code</div>
+      <div class="code" id="code-display">&#8212;&#8212;</div>
+      <div class="url" id="url-display"></div>
+    </div>
+    <p>A copy of the report has also been saved to the Purologix Google Drive folder.</p>
+    <a id="view-link" href="#" class="view-btn" target="_blank">View Report &rarr;</a>
+    <button class="new-btn" onclick="resetForm()">Submit another test</button>
+  </div>
+
+  <form id="test-form" onsubmit="submitForm(event)">
+
+    <div class="card">
+      <div class="card-title">Customer Info</div>
+
+      <div class="field">
+        <label>Full Name <span style="color:#ef4444">*</span></label>
+        <input type="text" name="customer_name" placeholder="Jane Smith" required autocomplete="name"/>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="customer_email" placeholder="jane@email.com" autocomplete="email"/>
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" name="customer_phone" placeholder="(919) 555-0123" autocomplete="tel"/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Address</label>
+        <input type="text" name="address" placeholder="123 Main St, Apex, NC 27523" autocomplete="street-address"/>
+      </div>
+
+      <div class="field">
+        <label>Test Date &amp; Time <span style="color:#ef4444">*</span></label>
+        <input type="datetime-local" name="test_date" id="test_date" required/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Water Source</div>
+      <div class="source-toggle">
+        <div class="source-btn active" id="btn-city" onclick="setSource('city')">City Water</div>
+        <div class="source-btn"        id="btn-well" onclick="setSource('well')">Well Water</div>
+      </div>
+      <input type="hidden" name="water_source" id="water_source" value="city"/>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Test Results</div>
+
+      <div class="field">
+        <label>Free Chlorine <span class="unit">ppm (DPD-1)</span></label>
+        <input type="text" name="free_chlorine" placeholder="e.g. 0.87" inputmode="decimal"/>
+        <div class="range-row">
+          <span class="range-chip green">Low &lt;0.5</span>
+          <span class="range-chip yellow">Normal 0.5-4</span>
+          <span class="range-chip red">High &gt;4</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Combined Chlorine / Chloramine <span class="unit">ppm (DPD-3)</span></label>
+        <input type="text" name="chloramine" placeholder="e.g. 2.54" inputmode="decimal"/>
+        <div class="range-row">
+          <span class="range-chip green">Low &lt;0.5</span>
+          <span class="range-chip yellow">Mod 0.5-2</span>
+          <span class="range-chip red">High &gt;2</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>pH</label>
+        <input type="text" name="ph" placeholder="e.g. 7.4  or  HI" inputmode="decimal"/>
+        <div class="range-row">
+          <span class="range-chip red">Acidic &lt;6.5</span>
+          <span class="range-chip green">Ideal 6.5-8.5</span>
+          <span class="range-chip yellow">Alk &gt;8.5</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Total Hardness <span class="unit">ppm as CaCO3</span></label>
+        <input type="text" name="hardness" placeholder="e.g. 44" inputmode="decimal"/>
+        <div class="range-row">
+          <span class="range-chip green">Soft &lt;60</span>
+          <span class="range-chip yellow">Mod 60-180</span>
+          <span class="range-chip red">Hard &gt;180</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Total Iron <span class="unit">ppm</span></label>
+        <input type="text" name="iron" placeholder="e.g. 0.19" inputmode="decimal"/>
+        <div class="range-row">
+          <span class="range-chip green">Safe &lt;0.3</span>
+          <span class="range-chip yellow">Elev 0.3-1</span>
+          <span class="range-chip red">High &gt;1</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Total Alkalinity <span class="unit">ppm as CaCO3</span></label>
+        <input type="text" name="alkalinity" placeholder="e.g. 64" inputmode="decimal"/>
+        <div class="range-row">
+          <span class="range-chip yellow">Low &lt;40</span>
+          <span class="range-chip green">Normal 40-120</span>
+          <span class="range-chip red">High &gt;120</span>
+        </div>
+      </div>
+
+      <div class="well-only" id="well-fields">
+        <hr style="border:none;border-top:1px dashed #e2e8f0;margin:16px 0;"/>
+        <div style="font-size:12px;font-weight:700;color:#1a8ccc;margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px;">Well Water Parameters</div>
+
+        <div class="field">
+          <label>Manganese <span class="unit">ppm</span></label>
+          <input type="text" name="manganese" placeholder="e.g. 0.02" inputmode="decimal"/>
+          <div class="range-row">
+            <span class="range-chip green">Safe &lt;0.05</span>
+            <span class="range-chip yellow">Mod 0.05-0.3</span>
+            <span class="range-chip red">High &gt;0.3</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Nitrate <span class="unit">ppm</span></label>
+          <input type="text" name="nitrate" placeholder="e.g. 2.1" inputmode="decimal"/>
+          <div class="range-row">
+            <span class="range-chip green">Low &lt;3</span>
+            <span class="range-chip yellow">Mod 3-10</span>
+            <span class="range-chip red">High &gt;10</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Heavy Metals</label>
+          <select name="heavy_metals">
+            <option value="">-- not tested --</option>
+            <option value="0">Not Detected</option>
+            <option value="0.02">Trace Detected</option>
+            <option value="1">Detected (Above Threshold)</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <div class="card-title">Technician Note <span style="font-weight:400;color:#a0aec0">(optional)</span></div>
+      <div class="field">
+        <input type="text" name="note" placeholder="Any observations for the record..."/>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submit-btn">Generate Report &amp; Access Code</button>
+
+  </form>
+
+</div>
+
+<script>
+  (function () {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const local = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    document.getElementById('test_date').value = local;
+  })();
+
+  function setSource(val) {
+    document.getElementById('water_source').value = val;
+    document.getElementById('btn-city').classList.toggle('active', val === 'city');
+    document.getElementById('btn-well').classList.toggle('active', val === 'well');
+    document.querySelectorAll('.well-only').forEach(el => {
+      el.style.display = val === 'well' ? 'block' : 'none';
+    });
+  }
+
+  async function submitForm(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+
+    const form = document.getElementById('test-form');
+    const data = new FormData(form);
+
+    try {
+      const resp = await fetch('/submit', { method: 'POST', body: data });
+      const json = await resp.json();
+
+      if (json.error) {
+        alert('Error: ' + json.error);
+        btn.disabled = false;
+        btn.textContent = 'Generate Report & Access Code';
+        return;
+      }
+
+      document.getElementById('code-display').textContent = json.code;
+      document.getElementById('url-display').textContent = json.full_url;
+      document.getElementById('view-link').href = json.url;
+      document.getElementById('test-form').style.display = 'none';
+      document.getElementById('success').style.display = 'block';
+    } catch (err) {
+      alert('Something went wrong. Please try again.');
+      btn.disabled = false;
+      btn.textContent = 'Generate Report & Access Code';
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('test-form').reset();
+    document.getElementById('test-form').style.display = 'block';
+    document.getElementById('success').style.display = 'none';
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn').textContent = 'Generate Report & Access Code';
+    setSource('city');
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const local = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    document.getElementById('test_date').value = local;
+  }
+</script>
+
+</body>
+</html>
